@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}登录 - 采购申请审批系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title text-center mb-4">系统登录</h4>
+
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="/login">
+                    <div class="mb-3">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" name="email" class="form-control" required placeholder="请输入邮箱">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">密码</label>
+                        <input type="password" name="password" class="form-control" required placeholder="请输入密码">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">登录</button>
+                </form>
+
+                <hr class="my-4">
+                <div class="small text-muted">
+                    <div class="fw-bold mb-1">测试账号（密码统一为 Demo@123456）：</div>
+                    <div>员工A（研发部）：employee_a@demo.com</div>
+                    <div>员工B（市场部）：employee_b@demo.com</div>
+                    <div>经理A（研发部）：manager_a@demo.com</div>
+                    <div>财务：finance@demo.com</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

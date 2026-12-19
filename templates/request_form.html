@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{% if req %}编辑采购申请{% else %}新建采购申请{% endif %} - 采购申请审批系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">{% if req %}编辑采购申请 #{{ req.id }}{% else %}新建采购申请{% endif %}</h4>
+            <a href="/requests" class="btn btn-outline-secondary btn-sm">返回列表</a>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" action="{% if req %}/requests/{{ req.id }}/edit{% else %}/requests/new{% endif %}">
+                    <div class="mb-3">
+                        <label class="form-label">采购标题 <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required
+                               value="{{ req.title if req else '' }}" placeholder="例如：研发部测试服务器采购">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">采购内容描述 <span class="text-danger">*</span></label>
+                        <textarea name="item_description" class="form-control" rows="3" required
+                                  placeholder="请描述采购物品、数量、用途等">{{ req.item_description if req else '' }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">申请金额（元）<span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="0.01" name="amount" class="form-control" required
+                                   value="{{ req.amount if req else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">供应商底价（元）<span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="0.01" name="base_price" class="form-control" required
+                                   value="{{ req.base_price if req else '' }}">
+                            <div class="form-text">敏感字段：普通角色查看时后端将自动脱敏为 ***</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">供应商名称 <span class="text-danger">*</span></label>
+                        <input type="text" name="supplier_name" class="form-control" required
+                               value="{{ req.supplier_name if req else '' }}">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">供应商银行账号 <span class="text-danger">*</span></label>
+                            <input type="text" name="supplier_bank_account" class="form-control" required
+                                   value="{{ req.supplier_bank_account if req else '' }}">
+                            <div class="form-text">敏感字段：普通角色仅显示后 4 位</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">供应商联系电话 <span class="text-danger">*</span></label>
+                            <input type="text" name="supplier_contact_phone" class="form-control" required
+                                   value="{{ req.supplier_contact_phone if req else '' }}">
+                            <div class="form-text">敏感字段：普通角色中间 4 位脱敏</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/requests" class="btn btn-secondary">取消</a>
+                        <button type="submit" class="btn btn-primary">{% if req %}保存修改{% else %}创建草稿{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
