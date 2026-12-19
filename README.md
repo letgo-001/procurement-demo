@@ -2,6 +2,12 @@
 
 基于 FastAPI + SQLAlchemy + Jinja2 构建的企业内部采购申请与审批系统垂直切片 MVP，用于验证企业信息化系统核心能力：真实登录、角色/数据权限隔离、后端字段脱敏、两级审批状态机、越权拦截与审计日志。
 
+## 在线演示
+
+- 部署链接：https://procurement-demo-o2ed.onrender.com
+- 测试账号密码统一为：`Demo@123456`
+- 说明：Render 免费实例闲置一段时间会自动休眠，首次打开可能需要等待 30–60 秒唤醒，属于正常现象。
+
 ## 功能特性
 
 - **真实认证**：bcrypt 密码哈希 + JWT HttpOnly Cookie；未登录自动跳转 `/login`
@@ -40,3 +46,20 @@ python -m venv venv
 pip install -r requirements.txt
 python -m app.seed
 python -m uvicorn app.main:app --reload
+```
+
+访问 `http://127.0.0.1:8000/login`。
+
+## 技术栈
+
+- 后端：Python + FastAPI + SQLAlchemy
+- 模板：Jinja2 + Bootstrap 5 CDN
+- 数据库：本地 SQLite / 线上 PostgreSQL（Neon）
+- 认证：passlib(bcrypt) + python-jose(JWT) + HttpOnly Cookie
+- 部署：GitHub + Render
+
+## 设计取舍与局限（MVP 边界）
+
+1. **申请金额 vs 供应商底价**：真实业务中，申请金额是员工申报预算上限，供应商底价/银行账号属于采购与财务敏感信息，通常由询价或主数据补录。本 MVP 为在单一单据内集中验证字段级脱敏，让员工建单时一并填写；后续迭代会拆分为“预算申请 → 询价回填 → 财务终审”多阶段。
+2. **固定两级审批**：未实现可配置流程引擎/会签/加签，优先保证核心状态机、权限与异常拦截闭环。
+3. **权限模型**：采用角色 + 部门/本人数据范围过滤，未实现复杂组织树继承与 SSO。
