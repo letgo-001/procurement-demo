@@ -2,12 +2,47 @@
 {% block title %}申请列表 - 采购申请审批系统{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">采购申请列表</h4>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">采购申请列表</h4>
+        <div class="text-muted small">共 {{ total }} 条可见申请</div>
+    </div>
     <a href="/requests/new" class="btn btn-primary">+ 新建采购申请</a>
 </div>
 
-<div class="card shadow-sm">
+<!-- 搜索与筛选 -->
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" action="/requests" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ q }}"
+                    class="form-control"
+                    placeholder="按采购标题搜索"
+                >
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">全部状态</option>
+                    <option value="DRAFT" {% if selected_status == "DRAFT" %}selected{% endif %}>草稿</option>
+                    <option value="PENDING_MANAGER" {% if selected_status == "PENDING_MANAGER" %}selected{% endif %}>待部门审批</option>
+                    <option value="PENDING_FINANCE" {% if selected_status == "PENDING_FINANCE" %}selected{% endif %}>待财务审批</option>
+                    <option value="APPROVED" {% if selected_status == "APPROVED" %}selected{% endif %}>已通过</option>
+                    <option value="REJECTED" {% if selected_status == "REJECTED" %}selected{% endif %}>已驳回</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">搜索 / 筛选</button>
+                <a href="/requests" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 申请列表表格 -->
+<div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -47,7 +82,7 @@
                                 {% elif req.status == "REJECTED" %}
                                     <span class="badge bg-danger badge-status">已驳回</span>
                                 {% else %}
-                                    <span class="badge bg-light text-dark badge-status">{{ req.status }}</span>
+                                    <span class="badge bg-secondary badge-status">{{ req.status }}</span>
                                 {% endif %}
                             </td>
                             <td>
@@ -57,8 +92,8 @@
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-4">
-                                暂无可见的采购申请
+                            <td colspan="9" class="text-center text-muted py-5">
+                                没有符合条件的采购申请
                             </td>
                         </tr>
                     {% endif %}
@@ -67,4 +102,36 @@
         </div>
     </div>
 </div>
+
+<!-- 分页 -->
+{% if total_pages > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted small">
+        第 {{ page }} / {{ total_pages }} 页
+    </div>
+    <div class="d-flex gap-2">
+        {% if page > 1 %}
+        <a
+            href="/requests?q={{ q | urlencode }}&status={{ selected_status }}&page={{ page - 1 }}"
+            class="btn btn-sm btn-outline-secondary"
+        >
+            上一页
+        </a>
+        {% else %}
+        <span class="btn btn-sm btn-outline-secondary disabled">上一页</span>
+        {% endif %}
+
+        {% if page < total_pages %}
+        <a
+            href="/requests?q={{ q | urlencode }}&status={{ selected_status }}&page={{ page + 1 }}"
+            class="btn btn-sm btn-outline-primary"
+        >
+            下一页
+        </a>
+        {% else %}
+        <span class="btn btn-sm btn-outline-primary disabled">下一页</span>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
 {% endblock %}

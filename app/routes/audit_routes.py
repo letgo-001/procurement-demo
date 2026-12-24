@@ -30,12 +30,23 @@ def _ensure_finance(current_user: User, db: Session):
 @router.get("/audit-logs", response_class=HTMLResponse)
 def audit_logs_page(
     request: Request,
+    action: str = "",
+    result: str = "",
     current_user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
     _ensure_finance(current_user, db)
 
-    logs = db.query(AuditLog).order_by(AuditLog.id.desc()).limit(200).all()
+    query = db.query(AuditLog)
+    action_clean = action.strip()
+    result_clean = result.strip()
+
+    if action_clean:
+        query = query.filter(AuditLog.action == action_clean)
+    if result_clean:
+        query = query.filter(AuditLog.result == result_clean)
+
+    logs = query.order_by(AuditLog.id.desc()).limit(200).all()
     user_ids = {log.user_id for log in logs if log.user_id}
     users = (
         {
@@ -70,9 +81,10 @@ def audit_logs_page(
             "request": request,
             "current_user": current_user,
             "logs": log_items,
+            "selected_action": action_clean,
+            "selected_result": result_clean,
         },
     )
-
 
 @router.get("/api/audit-logs")
 def api_audit_logs(

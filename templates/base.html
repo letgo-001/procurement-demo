@@ -6,33 +6,352 @@
     <title>{% block title %}采购申请审批系统{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f8f9fa; }
-        .navbar-brand { font-weight: 600; }
-        .card { border-radius: 10px; }
-        .badge-status { font-size: 0.85rem; padding: 0.4em 0.7em; }
+        :root {
+            --fs-bg: #F5F6F7;
+            --fs-surface: #FFFFFF;
+            --fs-primary: #3370FF;
+            --fs-primary-hover: #245BDB;
+            --fs-text: #1F2329;
+            --fs-text-secondary: #646A73;
+            --fs-border: #E5E6EB;
+            --fs-sidebar-width: 220px;
+        }
+
+        body {
+            background-color: var(--fs-bg);
+            color: var(--fs-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .app-sidebar {
+            width: var(--fs-sidebar-width);
+            background: var(--fs-surface);
+            border-right: 1px solid var(--fs-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .app-brand {
+            height: 60px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--fs-text);
+            text-decoration: none;
+            border-bottom: 1px solid #F0F1F2;
+        }
+
+        .app-brand-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: var(--fs-primary);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .app-nav {
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .app-nav-label {
+            font-size: 12px;
+            color: #8F959E;
+            padding: 8px 12px 6px;
+        }
+
+        .app-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            color: var(--fs-text);
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .app-nav-link:hover {
+            background: #F2F3F5;
+            color: var(--fs-text);
+        }
+
+        .app-nav-link.active {
+            background: #EBF1FF;
+            color: var(--fs-primary);
+            font-weight: 500;
+        }
+
+        .app-sidebar-footer {
+            border-top: 1px solid #F0F1F2;
+            padding: 14px 16px;
+        }
+
+        .app-user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--fs-text);
+            line-height: 1.3;
+        }
+
+        .app-user-meta {
+            font-size: 12px;
+            color: var(--fs-text-secondary);
+            margin-top: 2px;
+        }
+
+        .app-main {
+            margin-left: var(--fs-sidebar-width);
+            flex: 1;
+            padding: 24px 32px 48px;
+            min-width: 0;
+        }
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-topbar {
+            height: 60px;
+            background: var(--fs-surface);
+            border-bottom: 1px solid var(--fs-border);
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+        }
+
+        .auth-body {
+            flex: 1;
+            padding: 40px 16px;
+        }
+
+        .card {
+            border: 1px solid #EDEFF2;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(31, 35, 41, 0.04);
+            background: var(--fs-surface);
+        }
+
+        .card-body {
+            padding: 20px 24px;
+        }
+
+        h4, h5, h6 {
+            color: var(--fs-text);
+            font-weight: 600;
+        }
+
+        .btn {
+            border-radius: 6px;
+            font-size: 14px;
+            padding: 7px 14px;
+            box-shadow: none !important;
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background-color: var(--fs-primary);
+            border-color: var(--fs-primary);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--fs-primary-hover);
+            border-color: var(--fs-primary-hover);
+        }
+
+        .btn-outline-primary {
+            color: var(--fs-primary);
+            border-color: #C2D4FF;
+            background: #FFFFFF;
+        }
+
+        .btn-outline-primary:hover {
+            background: #EBF1FF;
+            color: var(--fs-primary-hover);
+            border-color: var(--fs-primary);
+        }
+
+        .btn-outline-secondary {
+            color: var(--fs-text-secondary);
+            border-color: var(--fs-border);
+            background: #FFFFFF;
+        }
+
+        .btn-outline-secondary:hover {
+            background: #F2F3F5;
+            color: var(--fs-text);
+            border-color: #D0D3D6;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--fs-text);
+            font-size: 14px;
+        }
+
+        .table > :not(caption) > * > * {
+            padding: 12px 16px;
+            border-bottom-color: #F0F1F2;
+            vertical-align: middle;
+        }
+
+        .table thead th,
+        .table-light th {
+            background: #F5F6F7 !important;
+            color: #646A73;
+            font-weight: 500;
+            font-size: 13px;
+            border-bottom: 1px solid var(--fs-border);
+            white-space: nowrap;
+        }
+
+        .table-hover > tbody > tr:hover > * {
+            background-color: #F7F9FC;
+        }
+
+        .form-control, .form-select {
+            border-radius: 6px;
+            border-color: #DEE0E3;
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--fs-primary);
+            box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.12);
+        }
+
+        .form-label {
+            font-size: 13px;
+            color: #373C43;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .form-text {
+            color: #8F959E;
+            font-size: 12px;
+        }
+
+        .badge-status {
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .badge.bg-secondary { background: #F0F1F2 !important; color: #646A73 !important; }
+        .badge.bg-warning { background: #FFF3E0 !important; color: #D46B08 !important; }
+        .badge.bg-info { background: #E8F3FF !important; color: #3370FF !important; }
+        .badge.bg-success { background: #E8F8F0 !important; color: #1F9D55 !important; }
+        .badge.bg-danger { background: #FFECE8 !important; color: #D93025 !important; }
+        .badge.bg-primary { background: #EBF1FF !important; color: #3370FF !important; }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .list-group-item {
+            border-color: #F0F1F2;
+        }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="/requests">采购申请审批系统</a>
-        {% if current_user %}
-        <div class="d-flex align-items-center text-white">
-            <span class="me-3">
-                {{ current_user.name }}（{{ current_user.role }}）
-            </span>
-            <a class="btn btn-outline-light btn-sm me-2" href="/requests">申请列表</a>
-            {% if current_user.role == "FINANCE" %}
-            <a class="btn btn-outline-info btn-sm me-2" href="/audit-logs">审计日志</a>
-            {% endif %}
-            <a class="btn btn-outline-warning btn-sm" href="/logout">退出登录</a>
-        </div>
-        {% endif %}
-    </div>
-</nav>
+{% if current_user %}
+<div class="app-shell">
+    <aside class="app-sidebar">
+        <a class="app-brand" href="/dashboard">
+            <span class="app-brand-icon">采</span>
+            <span>采购审批系统</span>
+        </a>
 
-<div class="container pb-5">
-    {% block content %}{% endblock %}
+        <nav class="app-nav">
+            <div class="app-nav-label">工作区</div>
+            <a class="app-nav-link {% if request.url.path == '/dashboard' %}active{% endif %}" href="/dashboard">
+                <span>🏠</span>
+                <span>工作台</span>
+            </a>
+            <a class="app-nav-link {% if request.url.path == '/requests' %}active{% endif %}" href="/requests">
+                <span>📋</span>
+                <span>申请列表</span>
+            </a>
+            <a class="app-nav-link {% if request.url.path == '/requests/new' %}active{% endif %}" href="/requests/new">
+                <span>➕</span>
+                <span>新建采购申请</span>
+            </a>
+            <a class="app-nav-link {% if request.url.path.startswith('/org') %}active{% endif %}" href="/org">
+                <span>🏢</span>
+                <span>组织成员</span>
+            </a>
+            {% if current_user.role == "FINANCE" %}
+            <div class="app-nav-label" style="margin-top: 10px;">管理与审计</div>
+            <a class="app-nav-link {% if request.url.path.startswith('/audit-logs') %}active{% endif %}" href="/audit-logs">
+                <span>🛡️</span>
+                <span>审计日志</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="app-sidebar-footer">
+            <div class="app-user-name">{{ current_user.name }}</div>
+            <div class="app-user-meta">
+                角色：{% if current_user.role == "EMPLOYEE" %}员工{% elif current_user.role == "MANAGER" %}部门经理{% elif current_user.role == "FINANCE" %}财务{% else %}{{ current_user.role }}{% endif %}
+            </div>
+            <div class="mt-2">
+                <a class="btn btn-outline-secondary btn-sm w-100" href="/logout">退出登录</a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="app-main">
+{% else %}
+<div class="auth-page">
+    <div class="auth-topbar">
+        <span class="app-brand-icon me-2">采</span>
+        <span class="fw-semibold">采购申请审批系统</span>
+    </div>
+    <div class="auth-body">
+{% endif %}
+
+        {% block content %}{% endblock %}
+
+{% if current_user %}
+    </main>
 </div>
+{% else %}
+    </div>
+</div>
+{% endif %}
 </body>
 </html>

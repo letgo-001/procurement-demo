@@ -11,10 +11,75 @@
 <div class="alert alert-danger">{{ error }}</div>
 {% endif %}
 
-<div class="card shadow-sm mb-4">
+<!-- 审批流程步骤条 -->
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <div class="d-flex align-items-center justify-content-between" style="font-size: 13px;">
+            <div class="d-flex align-items-center gap-2">
+                {% if raw_status == "DRAFT" %}
+                    <span class="badge rounded-pill" style="background:#EBF1FF;color:#3370FF;">1</span>
+                    <span class="fw-semibold" style="color:#3370FF;">发起申请（草稿）</span>
+                {% else %}
+                    <span class="badge rounded-pill bg-success">✓</span>
+                    <span class="text-muted">发起申请</span>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1 mx-2" style="height:1px;background:#E5E6EB;"></div>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if raw_status == "DRAFT" %}
+                    <span class="badge rounded-pill bg-secondary">2</span>
+                    <span class="text-muted">部门经理审批</span>
+                {% elif raw_status == "PENDING_MANAGER" %}
+                    <span class="badge rounded-pill" style="background:#FFF3E0;color:#D46B08;">2</span>
+                    <span class="fw-semibold" style="color:#D46B08;">部门经理审批（进行中）</span>
+                {% elif raw_status == "PENDING_FINANCE" or raw_status == "APPROVED" %}
+                    <span class="badge rounded-pill bg-success">✓</span>
+                    <span class="text-muted">部门经理审批</span>
+                {% else %}
+                    <span class="badge rounded-pill bg-secondary">2</span>
+                    <span class="text-muted">部门经理审批</span>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1 mx-2" style="height:1px;background:#E5E6EB;"></div>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if raw_status == "PENDING_FINANCE" %}
+                    <span class="badge rounded-pill" style="background:#E8F3FF;color:#3370FF;">3</span>
+                    <span class="fw-semibold" style="color:#3370FF;">财务终审（进行中）</span>
+                {% elif raw_status == "APPROVED" %}
+                    <span class="badge rounded-pill bg-success">✓</span>
+                    <span class="text-muted">财务终审</span>
+                {% else %}
+                    <span class="badge rounded-pill bg-secondary">3</span>
+                    <span class="text-muted">财务终审</span>
+                {% endif %}
+            </div>
+            <div class="flex-grow-1 mx-2" style="height:1px;background:#E5E6EB;"></div>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if raw_status == "APPROVED" %}
+                    <span class="badge rounded-pill bg-success">✓</span>
+                    <span class="fw-semibold" style="color:#1F9D55;">已完成</span>
+                {% elif raw_status == "REJECTED" %}
+                    <span class="badge rounded-pill bg-danger">×</span>
+                    <span class="fw-semibold text-danger">已驳回</span>
+                {% else %}
+                    <span class="badge rounded-pill bg-secondary">4</span>
+                    <span class="text-muted">完成</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
     <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-start mb-3">
-            <h5 class="mb-0">{{ req.title }}</h5>
+            <div>
+                <h5 class="mb-2">{{ req.title }}</h5>
+                <p class="text-muted mb-0">{{ req.item_description }}</p>
+            </div>
             <div>
                 {% if raw_status == "DRAFT" %}
                     <span class="badge bg-secondary badge-status">草稿</span>
@@ -27,28 +92,68 @@
                 {% elif raw_status == "REJECTED" %}
                     <span class="badge bg-danger badge-status">已驳回</span>
                 {% else %}
-                    <span class="badge bg-light text-dark badge-status">{{ raw_status }}</span>
+                    <span class="badge bg-secondary badge-status">{{ raw_status }}</span>
                 {% endif %}
             </div>
         </div>
 
-        <p class="text-muted mb-4">{{ req.item_description }}</p>
+        <hr class="my-3" style="border-color:#F0F1F2;">
 
-        <div class="row mb-3">
+        <div class="row g-3">
             <div class="col-md-6">
-                <div class="mb-2"><strong>申请金额：</strong>¥{{ req.amount }}</div>
-                <div class="mb-2"><strong>供应商名称：</strong>{{ req.supplier_name }}</div>
-                <div class="mb-2"><strong>供应商底价：</strong>{{ req.base_price }}</div>
+                <div class="p-3 rounded" style="background:#F7F8FA;">
+                    <div class="text-muted small mb-1">申请金额</div>
+                    <div class="fw-semibold fs-5">¥{{ req.amount }}</div>
+                </div>
             </div>
             <div class="col-md-6">
-                <div class="mb-2"><strong>供应商银行账号：</strong>{{ req.supplier_bank_account }}</div>
-                <div class="mb-2"><strong>供应商联系电话：</strong>{{ req.supplier_contact_phone }}</div>
-                <div class="mb-2"><strong>创建时间：</strong>{{ req.created_at }}</div>
+                <div class="p-3 rounded" style="background:#F7F8FA;">
+                    <div class="text-muted small mb-1">供应商名称</div>
+                    <div class="fw-medium">{{ req.supplier_name }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-3 rounded h-100" style="background:#F7F8FA;">
+                    <div class="text-muted small mb-1">
+                        供应商底价
+                        {% if current_user.role != "FINANCE" %}
+                        <span class="badge ms-1" style="background:#FFF3E0;color:#D46B08;font-size:11px;">已脱敏</span>
+                        {% endif %}
+                    </div>
+                    <div class="fw-medium">{{ req.base_price }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded h-100" style="background:#F7F8FA;">
+                    <div class="text-muted small mb-1">
+                        供应商银行账号
+                        {% if current_user.role != "FINANCE" %}
+                        <span class="badge ms-1" style="background:#FFF3E0;color:#D46B08;font-size:11px;">已脱敏</span>
+                        {% endif %}
+                    </div>
+                    <div class="fw-medium">{{ req.supplier_bank_account }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded h-100" style="background:#F7F8FA;">
+                    <div class="text-muted small mb-1">
+                        供应商联系电话
+                        {% if current_user.role != "FINANCE" %}
+                        <span class="badge ms-1" style="background:#FFF3E0;color:#D46B08;font-size:11px;">已脱敏</span>
+                        {% endif %}
+                    </div>
+                    <div class="fw-medium">{{ req.supplier_contact_phone }}</div>
+                </div>
             </div>
         </div>
 
-        <div class="text-muted small">
-            当前查看角色：{{ current_user.role }}（敏感字段由后端按角色脱敏返回）
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style="border-color:#F0F1F2 !important;">
+            <span class="text-muted small">创建时间：{{ req.created_at }}</span>
+            <span class="text-muted small">
+                当前角色：
+                {% if current_user.role == "FINANCE" %}财务（敏感字段明文）{% elif current_user.role == "MANAGER" %}部门经理（敏感字段脱敏）{% else %}员工（敏感字段脱敏）{% endif %}
+            </span>
         </div>
     </div>
 </div>
@@ -69,7 +174,7 @@
 {% endif %}
 
 {% if raw_status == "PENDING_MANAGER" and current_user.role == "MANAGER" and current_user.id != raw_creator_id %}
-<div class="card shadow-sm mb-4">
+<div class="card mb-4">
     <div class="card-body">
         <h6 class="mb-3">部门经理审批</h6>
         <form method="post" action="/requests/{{ req.id }}/approve" class="mb-2">
@@ -79,10 +184,10 @@
             </div>
             <button type="submit" class="btn btn-success">通过</button>
         </form>
-        <form method="post" action="/requests/{{ req.id }}/reject">
+                <form method="post" action="/requests/{{ req.id }}/reject">
             <div class="mb-2">
-                <label class="form-label">驳回意见</label>
-                <input type="text" name="comment" class="form-control" placeholder="填写驳回原因">
+                <label class="form-label">驳回意见 <span class="text-danger">*</span></label>
+                <input type="text" name="comment" class="form-control" required placeholder="请填写驳回原因（必填）">
             </div>
             <button type="submit" class="btn btn-danger">驳回</button>
         </form>
@@ -91,7 +196,7 @@
 {% endif %}
 
 {% if raw_status == "PENDING_FINANCE" and current_user.role == "FINANCE" %}
-<div class="card shadow-sm mb-4">
+<div class="card mb-4">
     <div class="card-body">
         <h6 class="mb-3">财务终审</h6>
         <form method="post" action="/requests/{{ req.id }}/approve" class="mb-2">
@@ -101,10 +206,10 @@
             </div>
             <button type="submit" class="btn btn-success">财务通过</button>
         </form>
-        <form method="post" action="/requests/{{ req.id }}/reject">
+                <form method="post" action="/requests/{{ req.id }}/reject">
             <div class="mb-2">
-                <label class="form-label">驳回意见</label>
-                <input type="text" name="comment" class="form-control" placeholder="填写驳回原因">
+                <label class="form-label">驳回意见 <span class="text-danger">*</span></label>
+                <input type="text" name="comment" class="form-control" required placeholder="请填写驳回原因（必填）">
             </div>
             <button type="submit" class="btn btn-danger">财务驳回</button>
         </form>
@@ -113,29 +218,33 @@
 {% endif %}
 
 <!-- 审批记录时间线 -->
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-body">
-        <h6 class="mb-3">审批/操作记录</h6>
+        <h6 class="mb-3">审批 / 操作记录</h6>
         {% if timeline %}
             <ul class="list-group list-group-flush">
                 {% for item in timeline %}
-                <li class="list-group-item px-0">
-                    <div class="d-flex justify-content-between">
+                <li class="list-group-item px-0 py-3">
+                    <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <strong>{{ item.approver_name }}</strong>
-                            执行 <span class="badge bg-primary">{{ item.action }}</span>
-                            （{{ item.from_status }} → {{ item.to_status }}）
+                            <span class="fw-semibold">{{ item.approver_name }}</span>
+                            <span class="badge bg-primary badge-status ms-1">{{ item.action_label }}</span>
+                            <span class="text-muted small ms-1">
+                                {{ item.from_status_label }} → {{ item.to_status_label }}
+                            </span>
                         </div>
-                        <span class="text-muted small">{{ item.created_at }}</span>
+                        <span class="text-muted small text-nowrap">{{ item.created_at }}</span>
                     </div>
                     {% if item.comment %}
-                    <div class="text-muted mt-1">意见：{{ item.comment }}</div>
+                    <div class="mt-2 p-2 rounded small" style="background:#F7F8FA;color:#373C43;">
+                        意见：{{ item.comment }}
+                    </div>
                     {% endif %}
                 </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <div class="text-muted">暂无审批记录</div>
+            <div class="text-muted py-2">暂无审批记录</div>
         {% endif %}
     </div>
 </div>

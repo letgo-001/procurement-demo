@@ -62,7 +62,7 @@ def login_submit(
     )
     db.commit()
 
-    response = RedirectResponse(url="/requests", status_code=status.HTTP_303_SEE_OTHER)
+    response = RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
     response.set_cookie(
         key=COOKIE_NAME,
         value=token,

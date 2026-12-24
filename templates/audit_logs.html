@@ -2,12 +2,48 @@
 {% block title %}审计日志 - 采购申请审批系统{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">审计日志（仅财务可见）</h4>
-    <a href="/requests" class="btn btn-outline-secondary btn-sm">返回申请列表</a>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">审计日志</h4>
+        <div class="text-muted small">仅财务可见，记录登录、申请、审批及越权尝试等关键操作</div>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary">返回工作台</a>
 </div>
 
-<div class="card shadow-sm">
+<!-- 筛选栏 -->
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" action="/audit-logs" class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="action" class="form-select">
+                    <option value="">全部动作</option>
+                    <option value="LOGIN" {% if selected_action == "LOGIN" %}selected{% endif %}>登录 LOGIN</option>
+                    <option value="CREATE_REQUEST" {% if selected_action == "CREATE_REQUEST" %}selected{% endif %}>创建申请 CREATE_REQUEST</option>
+                    <option value="EDIT_REQUEST" {% if selected_action == "EDIT_REQUEST" %}selected{% endif %}>编辑申请 EDIT_REQUEST</option>
+                    <option value="SUBMIT" {% if selected_action == "SUBMIT" %}selected{% endif %}>提交 SUBMIT</option>
+                    <option value="APPROVE" {% if selected_action == "APPROVE" %}selected{% endif %}>审批通过 APPROVE</option>
+                    <option value="REJECT" {% if selected_action == "REJECT" %}selected{% endif %}>审批驳回 REJECT</option>
+                    <option value="FORBIDDEN_ACCESS" {% if selected_action == "FORBIDDEN_ACCESS" %}selected{% endif %}>越权访问 FORBIDDEN_ACCESS</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="result" class="form-select">
+                    <option value="">全部结果</option>
+                    <option value="SUCCESS" {% if selected_result == "SUCCESS" %}selected{% endif %}>成功 SUCCESS</option>
+                    <option value="DENIED" {% if selected_result == "DENIED" %}selected{% endif %}>拒绝 DENIED</option>
+                    <option value="ERROR" {% if selected_result == "ERROR" %}selected{% endif %}>错误 ERROR</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">筛选</button>
+                <a href="/audit-logs" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-sm table-hover align-middle mb-0">

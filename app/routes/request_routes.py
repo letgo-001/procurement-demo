@@ -58,17 +58,51 @@ def _parse_decimal(value: str, field_name: str) -> Decimal:
 @router.get("/requests", response_class=HTMLResponse)
 def list_requests(
     request: Request,
+    q: str = "",
+    status: str = "",
+    page: int = 1,
     current_user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
+    page_size = 8
+    if page < 1:
+        page = 1
+
     query = db.query(PurchaseRequest)
+
+    # 先做角色/部门数据权限过滤
     if current_user.role == "EMPLOYEE":
         query = query.filter(PurchaseRequest.creator_id == current_user.id)
     elif current_user.role == "MANAGER":
         query = query.filter(PurchaseRequest.department_id == current_user.department_id)
     # FINANCE sees all
 
-    requests_db = query.order_by(PurchaseRequest.id.desc()).all()
+    # 在权限范围内做关键词和状态筛选
+    q_clean = q.strip()
+    if q_clean:
+        query = query.filter(PurchaseRequest.title.ilike(f"%{q_clean}%"))
+
+    valid_statuses = {
+        "DRAFT",
+        "PENDING_MANAGER",
+        "PENDING_FINANCE",
+        "APPROVED",
+        "REJECTED",
+    }
+    if status in valid_statuses:
+        query = query.filter(PurchaseRequest.status == status)
+
+    total = query.count()
+    total_pages = max(1, (total + page_size - 1) // page_size)
+    if page > total_pages:
+        page = total_pages
+
+    requests_db = (
+        query.order_by(PurchaseRequest.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
     items = [serialize_request_for_role(r, current_user.role) for r in requests_db]
 
     return templates.TemplateResponse(
@@ -78,6 +112,11 @@ def list_requests(
             "request": request,
             "current_user": current_user,
             "requests": items,
+            "q": q_clean,
+            "selected_status": status,
+            "page": page,
+            "total_pages": total_pages,
+            "total": total,
         },
     )
 
@@ -211,12 +250,29 @@ def request_detail_page(
         .order_by(ApprovalRecord.id.asc())
         .all()
     )
-    approvers = {
-        u.id: u
-        for u in db.query(User)
-        .filter(User.id.in_([r.approver_id for r in records]))
-        .all()
-    } if records else {}
+    approvers = (
+        {
+            u.id: u
+            for u in db.query(User)
+            .filter(User.id.in_([r.approver_id for r in records]))
+            .all()
+        }
+        if records
+        else {}
+    )
+
+    status_label_map = {
+        "DRAFT": "员工",
+        "PENDING_MANAGER": "部门经理",
+        "PENDING_FINANCE": "财务",
+        "APPROVED": "已完成",
+        "REJECTED": "已驳回",
+    }
+    action_label_map = {
+        "SUBMIT": "发起申请",
+        "APPROVE": "审批通过",
+        "REJECT": "审批驳回",
+    }
 
     timeline = []
     for r in records:
@@ -224,8 +280,13 @@ def request_detail_page(
         timeline.append(
             {
                 "action": r.action,
+                "action_label": action_label_map.get(r.action, r.action),
                 "from_status": r.from_status,
                 "to_status": r.to_status,
+                "from_status_label": status_label_map.get(
+                    r.from_status, r.from_status
+                ),
+                "to_status_label": status_label_map.get(r.to_status, r.to_status),
                 "comment": r.comment or "",
                 "approver_name": approver.name if approver else str(r.approver_id),
                 "created_at": r.created_at.strftime("%Y-%m-%d %H:%M:%S"),
@@ -245,7 +306,6 @@ def request_detail_page(
             "error": request.query_params.get("error"),
         },
     )
-
 
 @router.get("/requests/{request_id}/edit", response_class=HTMLResponse)
 def edit_request_page(
@@ -473,6 +533,21 @@ def _do_approval(
             detail=f"Invalid status for approval: {old_status}",
         )
         raise HTTPException(status_code=400, detail="当前状态不可审批或已终结")
+
+    # 驳回时必须填写原因
+    if not is_approve and not (comment or "").strip():
+        _log(
+            db,
+            current_user.id,
+            "REJECT",
+            target_id=str(request_id),
+            result="ERROR",
+            detail="Reject comment is required",
+        )
+        return RedirectResponse(
+            url=f"/requests/{request_id}?error=驳回申请时必须填写驳回原因",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
 
     req.status = new_status
     action = "APPROVE" if is_approve else "REJECT"

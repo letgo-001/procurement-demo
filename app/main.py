@@ -2,7 +2,7 @@
 from fastapi.responses import RedirectResponse
 
 from app.auth import AuthRequiredException
-from app.routes import audit_routes, auth_routes, request_routes
+from app.routes import audit_routes, auth_routes, dashboard_routes, org_routes, request_routes
 from app.seed import init_db_and_seed
 
 app = FastAPI(title="采购演示")
@@ -20,9 +20,10 @@ async def auth_required_handler(request: Request, exc: AuthRequiredException):
 
 @app.get("/")
 def root():
-    return RedirectResponse(url="/requests", status_code=303)
-
+    return RedirectResponse(url="/dashboard", status_code=303)
 
 app.include_router(auth_routes.router)
+app.include_router(dashboard_routes.router)
 app.include_router(request_routes.router)
+app.include_router(org_routes.router)
 app.include_router(audit_routes.router)
